@@ -1267,6 +1267,9 @@ body.harita-tam-ekran { overflow: hidden; }
 .takip-secenekler { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .takip-secenek { flex: 0 0 auto; width: 84px; display: grid; justify-items: center; gap: 4px; padding: 6px 4px; border: 2px solid transparent; border-radius: 12px; background: var(--yuzey); color: var(--yazi); font: inherit; font-size: 12px; line-height: 1.2; text-align: center; cursor: pointer; }
 .takip-secenek.secili { border-color: var(--turuncu); background: var(--turuncu-zemin); }
+.takip-secenek.mevsim-disi { opacity: 0.45; cursor: default; }
+.takip-secenek.mevsim-disi .takip-secenek-resim { filter: grayscale(1); }
+.takip-secenek-ay { font-size: 10px; color: var(--soluk); }
 .takip-secenek-resim { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) {
   .takip-tur.durum-verimli .takip-foto { animation: none; }
