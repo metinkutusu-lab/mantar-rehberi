@@ -123,14 +123,20 @@ async function seciciCiz() {
   if (seciciKap.hidden) { seciciKap.replaceChildren(); return; }
   const turler = await turleriYukle();
   const secili = new Set(secilenler());
-  const yenen = aranmaSirasinaGore(toplananTurler(turler).filter((t) => t.fotograf?.dosya));
-  const not = el('p', { className: 'not', textContent: `Aradığın mantarları seç (en çok ${AZAMI_TAKIP_MANTARI}); ${durumuOku().takipYeri.ad} için her birinin ne zaman en uygun dönemde olduğunu göstereyim.` });
+  // Şu an mevsimi olmayanlar sonda, soluk ve seçilemez (Metin, 2026-12-06: "boşuna seçiyor, mevsimi değil yazısı çıkıyor").
+  // Önceden seçilmiş olan yine dokunulup çıkarılabilir.
+  const ay = new Date().getMonth() + 1;
+  const yenen = aranmaSirasinaGore(toplananTurler(turler).filter((t) => t.fotograf?.dosya))
+    .sort((x, y) => mevsimdeMi(y, ay) - mevsimdeMi(x, ay));
+  const not = el('p', { className: 'not', textContent: `Aradığın mantarları seç (en çok ${AZAMI_TAKIP_MANTARI}); ${durumuOku().takipYeri.ad} için her birinin ne zaman en uygun dönemde olduğunu göstereyim. Soluk olanların şu an mevsimi değil.` });
   seciciKap.replaceChildren(
     not,
     el('div', { className: 'takip-secenekler' }, ...yenen.map((t) => {
+      const disi = !mevsimdeMi(t, ay);
       const d = el('button', {
         type: 'button',
-        className: `takip-secenek${secili.has(t.id) ? ' secili' : ''}`,
+        className: `takip-secenek${secili.has(t.id) ? ' secili' : ''}${disi ? ' mevsim-disi' : ''}`,
+        disabled: disi && !secili.has(t.id),
         'aria-pressed': String(secili.has(t.id)),
         onclick: () => {
           if (secili.has(t.id)) secili.delete(t.id);
@@ -140,7 +146,9 @@ async function seciciCiz() {
           seciciCiz();
           seridiYenile();
         },
-      }, kucukFotograf(t, 'takip-secenek-resim'), el('span', { textContent: kisaAd(t) }));
+      }, kucukFotograf(t, 'takip-secenek-resim'), el('span', { textContent: kisaAd(t) }),
+        ...(disi ? [el('span', { className: 'takip-secenek-ay', textContent: ayAraligi(t.aylar) })] : []));
+      if (disi) d.setAttribute('aria-label', `${kisaAd(t)}: şu an mevsimi değil (${ayAraligi(t.aylar)})`);
       d.querySelector('img')?.setAttribute('loading', 'eager');
       return d;
     })),
