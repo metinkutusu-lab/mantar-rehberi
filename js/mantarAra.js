@@ -22,6 +22,7 @@ import {
   SINIF_ADLARI,
   ayAraligi,
   aranmaSirasinaGore,
+  toplananTurler,
   bolgedeAranabilecekler,
   egimVeBaki,
   goreceYon,
@@ -1269,7 +1270,7 @@ async function kur() {
   turCiz();
   turleriYukle().then((turler) => {
     // Aranacak türler: toplanan (yenen) türler. Zehirli benzerleri her seçimde gösterilir (kural 8).
-    ara.turler = aranmaSirasinaGore(turler.filter((t) => t.zehirlilik === 'yenen'));
+    ara.turler = aranmaSirasinaGore(toplananTurler(turler));
     ara.tumTurler = turler;
     turCiz();
     isaretCiz();

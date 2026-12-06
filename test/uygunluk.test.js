@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   aranmaSirasinaGore,
+  toplananTurler,
   ayAraligi,
   bolgedeAranabilecekler,
   mevsimdeMi,
@@ -96,6 +97,16 @@ const istiridye = { id: 'istiridye', ad: 'İstiridye', aylar: [10, 11, 12, 1, 2,
 test('tür seçici en çok aranan türleri öne alır, listede olmayanlar sona', () => {
   const sirali = aranmaSirasinaGore([istiridye, { id: 'yeni', ad: 'Ahududu', ozellikler: {} }, kanlica, kuzu]);
   assert.deepEqual(sirali.map((t) => t.id), ['kuzugobegi', 'kanlica', 'istiridye', 'yeni']);
+});
+
+test('kültür mantarı doğada aranacak türler arasında yok, zehirliler de yok', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const turler = JSON.parse(await readFile(new URL('../veri/turler.json', import.meta.url), 'utf8')).turler;
+  const ids = toplananTurler(turler).map((t) => t.id);
+  assert.ok(turler.some((t) => t.id === 'kultur'), 'kültür mantarı tanımlama ve ansiklopedi için listede kalır');
+  assert.ok(!ids.includes('kultur'));
+  assert.ok(ids.includes('kanlica'));
+  assert.ok(toplananTurler(turler).every((t) => t.zehirlilik === 'yenen'));
 });
 
 test('mevsim ve ay aralığı', () => {

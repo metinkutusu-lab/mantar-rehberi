@@ -73,14 +73,22 @@ export const ARANMA_SIRASI = [
   'keme', 'casir', 'mor-kadife', 'buyuk-semsiye', 'istiridye', 'tavuk', 'ballica', 'cayir', 'puf',
   // 2026-11-02: sık toplanan yenenler (TASLAK sıra)
   'yenen-kirmit', 'kircil-murekkep', 'kavak', 'cayir-halka', 'buyuk-huni', 'sumuklu-corek', 'kumeli',
-  // 2026-11-23: marketteki kültür mantarı (doğada nadir)
-  'kultur',
   // 2026-11-23: listede olmayan sık türlerden yenenler (TASLAK)
   'kestane-corek',
   'ametist',
   'parlak-murekkep',
   'armut-puf',
 ];
+
+// Doğada aranmayan türler: marketteki kültür mantarı yalnızca fotoğrafla tanımlama ve ansiklopedi içindir
+// (Metin, 2026-12-06: "ormanda kültür mantarı arayacak halimiz yok"). Mantar ara, ana sayfa mevsim şeridi,
+// "Aradığın mantarlar" ve "Bulduğum mantarı kaydet" seçicilerinde görünmez.
+export const DOGADA_ARANMAYANLAR = new Set(['kultur']);
+
+// Aranacak (toplanan) türler: yenen ve doğada aranan türler.
+export function toplananTurler(turler) {
+  return turler.filter((t) => t.zehirlilik === 'yenen' && !DOGADA_ARANMAYANLAR.has(t.id));
+}
 
 export function aranmaSirasinaGore(turler) {
   const sira = (t) => { const i = ARANMA_SIRASI.indexOf(t.id); return i < 0 ? ARANMA_SIRASI.length : i; };

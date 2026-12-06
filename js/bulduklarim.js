@@ -5,7 +5,7 @@
 // Tam konum yalnızca bu cihazda kalır, hiçbir yere gönderilmez (kural 12).
 import { el, kucukFotograf } from './dom.js';
 import { durumuOku, durumuYaz } from './durum.js';
-import { aranmaSirasinaGore } from './uygunluk.js';
+import { aranmaSirasinaGore, toplananTurler } from './uygunluk.js';
 
 const AZAMI_KAYIT = 200;
 
@@ -48,7 +48,7 @@ export function bulduguSil(id) {
 // Tür seçici: "Başka bir mantar" önce, sonra toplanan türler (aranma sırasıyla), sonra zehirli türler (zehirli bir mantarın
 // yerini de işaretleyip kaçınmak isteyebilir). Fotoğraflı, yana kaydırılır.
 export function turSecici(turler, seciliId, sec) {
-  const yenen = aranmaSirasinaGore(turler.filter((t) => t.zehirlilik === 'yenen'));
+  const yenen = aranmaSirasinaGore(toplananTurler(turler));
   const diger = turler.filter((t) => t.zehirlilik !== 'yenen').sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   const secenek = (id, ad, resim, tehlikeli = false) => {
     const d = el('button', { type: 'button', className: `tur-secenek${seciliId === id ? ' secili' : ''}${tehlikeli ? ' tehlikeli' : ''}`, onclick: () => sec(id) },

@@ -7,7 +7,7 @@
 import { el, kucukFotograf } from './dom.js';
 import { durumuOku, durumuYaz } from './durum.js';
 import { turleriYukle } from './turler.js';
-import { aranmaSirasinaGore, ayAraligi, mevsimdeMi } from './uygunluk.js';
+import { aranmaSirasinaGore, ayAraligi, mevsimdeMi, toplananTurler } from './uygunluk.js';
 import { GECIKME_PROFILLERI, gunlukKayitlar, mantarPenceresi } from './yagmur.js';
 
 export const AZAMI_TAKIP_MANTARI = 3;
@@ -122,7 +122,7 @@ async function seciciCiz() {
   if (seciciKap.hidden) { seciciKap.replaceChildren(); return; }
   const turler = await turleriYukle();
   const secili = new Set(secilenler());
-  const yenen = aranmaSirasinaGore(turler.filter((t) => t.zehirlilik === 'yenen' && t.fotograf?.dosya));
+  const yenen = aranmaSirasinaGore(toplananTurler(turler).filter((t) => t.fotograf?.dosya));
   const not = el('p', { className: 'not', textContent: `Aradığın mantarları seç (en çok ${AZAMI_TAKIP_MANTARI}); ${durumuOku().takipYeri.ad} için her birinin ne zaman en uygun dönemde olduğunu göstereyim.` });
   seciciKap.replaceChildren(
     not,
