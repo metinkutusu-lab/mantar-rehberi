@@ -1250,7 +1250,8 @@ body.harita-tam-ekran { overflow: hidden; }
 .takip-govde { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .takip-yazi { font-size: 14px; color: var(--soluk); }
 .takip-cubuk { display: block; height: 6px; border-radius: 999px; background: var(--cizgi); overflow: hidden; }
-.takip-cubuk-dolgu { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--marka); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Mevsim çubuğu gibi: dolu kısım sağda, süre azaldıkça soldan sağa doğru çekilir (Metin, 2026-12-06). */
+.takip-cubuk-dolgu { display: block; height: 100%; width: 0; margin-left: auto; border-radius: inherit; background: var(--marka); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* En uygun dönem: turuncu halka nabız gibi atar */
 .takip-tur.durum-verimli { border-color: var(--turuncu-cizgi); background: var(--turuncu-zemin); }
 .takip-tur.durum-verimli .takip-foto { background: var(--turuncu); animation: takip-nabiz 1.8s ease-in-out infinite; }
