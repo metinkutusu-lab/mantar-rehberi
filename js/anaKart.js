@@ -2,10 +2,9 @@
 // - Üstte mantar mevsimi ve takip edilen yerin çubukları; altında Şimdi güncelle / Takibi bırak.
 // - (i) düğmesi bütün açıklamaları tek yerde açar: mevsim tarihleri, nereye bakmalı, yerin yağmur ayrıntıları.
 // - "Yerlerim": kayıtlı ve gizli yerlerin tek listesi, yer arama, konum ve elle yağmur tarihi.
-import { cubukCiz, el, kucukFotograf } from './dom.js';
+import { cubukCiz, el } from './dom.js';
 import { MEVSIM_NOTU, SICAKLIK_IPUCU, mevsimDurumu } from './mevsim.js';
 import { turleriYukle } from './turler.js';
-import { aranmaSirasinaGore, mevsimdeMi, toplananTurler } from './uygunluk.js';
 import { KAYNAK_NOTU, YAGMUR_NOTU } from './yagmur.js';
 import { aramaBolumu, takipBilgisi, takipSatiri } from './yagmurKarti.js';
 import { arananTurIdleri, takipBilgiMetni, takipKutulari, takipSecici } from './takipMantarlari.js';
@@ -16,12 +15,10 @@ const tarih = (t) => t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'lon
 const mevsimSatiri = el('div', { className: 'ana-satir' });
 const mevsimBilgisi = el('div', { className: 'bilgi-bolum' });
 
-// Kartın en üstünde bu mevsimin bütün mantarları: kaydırılabilir şerit, fotoğraf ve ad (Metin, 2026-10-28: "Mantar zamanı"
-// başlığı kalktı, altındaki "Sonbahar mantar mevsimi" satırı aynı şeyi söylüyordu). Yalnızca şu ay mevsimi olan (TASLAK
-// `aylar`) toplanan türler, aranma sırasıyla; dokununca ansiklopedideki sayfası açılır. Toprak altında yetişen yumrular
-// (trüf, keme) renk katmadığı için sona. Fotoğrafları çekenler ve lisansları (i) panelinde yazar.
-const YUMRULAR = new Set(['kara-truf', 'keme']);
-const mevsimFotolari = el('div', { className: 'mevsim-fotolari', role: 'list', 'aria-label': 'Bu mevsimin mantarları' });
+// Kartın en üstünde yalnızca aradığın mantarlar ve "Değiştir" düğmesi (js/takipMantarlari.js). Önceden yanında bu
+// mevsimin bütün mantarları kaydırılabilir şeritte dururdu (2026-10-28); Metin'in kararıyla kaldırıldı (2026-12-06:
+// "kafa karıştırıyordu, gereksizdi; mantara bakacaksa ansiklopediye bakar"). Seçicide mevsimdeki mantarlar zaten var.
+const mevsimFotolari = el('div', { className: 'mevsim-fotolari', role: 'list', 'aria-label': 'Aradığın mantarlar' });
 const fotoKaynaklari = el('p', { className: 'not' });
 const takipNotu = el('p', { className: 'not' });
 
@@ -33,27 +30,16 @@ const bilgiPaneli = el('div', { className: 'bilgi-paneli', hidden: true },
   fotoKaynaklari,
 );
 
-// Aranan mantarlar (js/takipMantarlari.js) şeridin başında; mevsim listesinde tekrar edilmezler (Metin, 2026-11-04).
 let cizimSirasi = 0;
 async function mevsimFotolariniCiz() {
   const bu = ++cizimSirasi;
-  const ay = new Date().getMonth() + 1;
   const turler = await turleriYukle();
   const aranan = new Set(arananTurIdleri());
-  const secilen = aranmaSirasinaGore(turler
-    .filter((t) => toplananTurler([t]).length && t.aylar?.length && mevsimdeMi(t, ay) && t.fotograf?.dosya && !aranan.has(t.id)))
-    .sort((x, y) => YUMRULAR.has(x.id) - YUMRULAR.has(y.id));
   const notMetni = await takipBilgiMetni();
   if (bu !== cizimSirasi) return; // Arada yeni bir çizim başladıysa eskisi yazılmasın.
-  mevsimFotolari.replaceChildren(...takipKutulari(turler), ...secilen.map((t) => {
-    const d = el('button', { type: 'button', className: 'mevsim-foto', onclick: () => document.dispatchEvent(new CustomEvent('ansiklopedide-ac', { detail: t.id })) },
-      kucukFotograf(t, 'mevsim-foto-resim'), el('span', { className: 'mevsim-foto-ad', textContent: t.ad.replace(/\s*\(.*\)$/, '') }));
-    d.setAttribute('role', 'listitem');
-    d.setAttribute('aria-label', `${t.ad.replace(/\s*\(.*\)$/, '')}: ansiklopedide aç`);
-    return d;
-  }));
+  mevsimFotolari.replaceChildren(...takipKutulari(turler));
   takipNotu.textContent = notMetni;
-  const fotolu = [...turler.filter((t) => aranan.has(t.id) && t.fotograf), ...secilen];
+  const fotolu = turler.filter((t) => aranan.has(t.id) && t.fotograf);
   fotoKaynaklari.textContent = fotolu.length
     ? `Üstteki fotoğraflar: ${fotolu.map((t) => `${t.ad.replace(/\s*\(.*\)$/, '')}: ${t.fotograf.cekan ?? t.fotograf.ceken ?? ''}, ${t.fotograf.lisans}`).join('; ')}.`
     : '';
