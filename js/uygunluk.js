@@ -80,14 +80,18 @@ export const ARANMA_SIRASI = [
   'armut-puf',
 ];
 
-// Doğada aranmayan türler: marketteki kültür mantarı yalnızca fotoğrafla tanımlama ve ansiklopedi içindir
-// (Metin, 2026-12-06: "ormanda kültür mantarı arayacak halimiz yok"). Mantar ara, ana sayfa mevsim şeridi,
-// "Aradığın mantarlar" ve "Bulduğum mantarı kaydet" seçicilerinde görünmez.
-export const DOGADA_ARANMAYANLAR = new Set(['kultur']);
+// Yalnızca fotoğrafla tanımada çıkan türler: marketteki kültür mantarı hiçbir listede görünmez (Metin, 2026-12-06:
+// "listede hiçbir yerde görünmesin, yalnız fotoğrafla tanımlarken çıksın"). Mantar ara, ana sayfa mevsim şeridi,
+// "Aradığın mantarlar", "Bulduğum mantarı kaydet" ve ansiklopedi listesinde yoktur; model onu yine tanır.
+export const YALNIZCA_TANIMADA = new Set(['kultur']);
 
-// Aranacak (toplanan) türler: yenen ve doğada aranan türler.
+export function listedeGorunurMu(tur) {
+  return !YALNIZCA_TANIMADA.has(tur.id);
+}
+
+// Aranacak (toplanan) türler: yenen ve listede görünen türler.
 export function toplananTurler(turler) {
-  return turler.filter((t) => t.zehirlilik === 'yenen' && !DOGADA_ARANMAYANLAR.has(t.id));
+  return turler.filter((t) => t.zehirlilik === 'yenen' && listedeGorunurMu(t));
 }
 
 export function aranmaSirasinaGore(turler) {

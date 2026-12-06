@@ -7,7 +7,7 @@
 import { el, kucukFotograf } from './dom.js';
 import { durumuOku, durumuYaz } from './durum.js';
 import { turleriYukle } from './turler.js';
-import { aranmaSirasinaGore, ayAraligi, mevsimdeMi, toplananTurler } from './uygunluk.js';
+import { aranmaSirasinaGore, ayAraligi, mevsimdeMi, toplananTurler, YALNIZCA_TANIMADA } from './uygunluk.js';
 import { GECIKME_PROFILLERI, gunlukKayitlar, mantarPenceresi } from './yagmur.js';
 
 export const AZAMI_TAKIP_MANTARI = 3;
@@ -20,7 +20,8 @@ const kisaAd = (t) => t.ad.replace(/\s*\(.*\)$/, '');
 const tarihYaz = (t) => t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
 function secilenler() {
-  return durumuOku().takipMantarlari ?? [];
+  // Önceden seçilmiş olsa da yalnızca tanımada çıkan tür (kültür mantarı) gösterilmez.
+  return (durumuOku().takipMantarlari ?? []).filter((id) => !YALNIZCA_TANIMADA.has(id));
 }
 
 function secimiYaz(liste) {

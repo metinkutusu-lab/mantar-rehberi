@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   aranmaSirasinaGore,
   toplananTurler,
+  listedeGorunurMu,
   ayAraligi,
   bolgedeAranabilecekler,
   mevsimdeMi,
@@ -99,12 +100,14 @@ test('tür seçici en çok aranan türleri öne alır, listede olmayanlar sona',
   assert.deepEqual(sirali.map((t) => t.id), ['kuzugobegi', 'kanlica', 'istiridye', 'yeni']);
 });
 
-test('kültür mantarı doğada aranacak türler arasında yok, zehirliler de yok', async () => {
+test('kültür mantarı hiçbir listede yok (yalnızca fotoğrafla tanımada), zehirliler aranacaklarda yok', async () => {
   const { readFile } = await import('node:fs/promises');
   const turler = JSON.parse(await readFile(new URL('../veri/turler.json', import.meta.url), 'utf8')).turler;
   const ids = toplananTurler(turler).map((t) => t.id);
   assert.ok(turler.some((t) => t.id === 'kultur'), 'kültür mantarı tanımlama ve ansiklopedi için listede kalır');
   assert.ok(!ids.includes('kultur'));
+  assert.equal(listedeGorunurMu({ id: 'kultur' }), false);
+  assert.equal(listedeGorunurMu({ id: 'kanlica' }), true);
   assert.ok(ids.includes('kanlica'));
   assert.ok(toplananTurler(turler).every((t) => t.zehirlilik === 'yenen'));
 });
