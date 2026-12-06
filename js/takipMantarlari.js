@@ -7,7 +7,7 @@
 import { el, kucukFotograf } from './dom.js';
 import { durumuOku, durumuYaz } from './durum.js';
 import { turleriYukle } from './turler.js';
-import { aranmaSirasinaGore, ayAraligi, mevsimdeMi } from './uygunluk.js';
+import { aranmaSirasinaGore, ayAraligi, mevsimdeMi, toplananTurler, YALNIZCA_TANIMADA } from './uygunluk.js';
 import { GECIKME_PROFILLERI, gunlukKayitlar, mantarPenceresi } from './yagmur.js';
 
 export const AZAMI_TAKIP_MANTARI = 3;
@@ -20,7 +20,8 @@ const kisaAd = (t) => t.ad.replace(/\s*\(.*\)$/, '');
 const tarihYaz = (t) => t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 
 function secilenler() {
-  return durumuOku().takipMantarlari ?? [];
+  // Önceden seçilmiş olsa da yalnızca tanımada çıkan tür (kültür mantarı) gösterilmez.
+  return (durumuOku().takipMantarlari ?? []).filter((id) => !YALNIZCA_TANIMADA.has(id));
 }
 
 function secimiYaz(liste) {
@@ -122,7 +123,7 @@ async function seciciCiz() {
   if (seciciKap.hidden) { seciciKap.replaceChildren(); return; }
   const turler = await turleriYukle();
   const secili = new Set(secilenler());
-  const yenen = aranmaSirasinaGore(turler.filter((t) => t.zehirlilik === 'yenen' && t.fotograf?.dosya));
+  const yenen = aranmaSirasinaGore(toplananTurler(turler).filter((t) => t.fotograf?.dosya));
   const not = el('p', { className: 'not', textContent: `Aradığın mantarları seç (en çok ${AZAMI_TAKIP_MANTARI}); ${durumuOku().takipYeri.ad} için her birinin ne zaman en uygun dönemde olduğunu göstereyim.` });
   seciciKap.replaceChildren(
     not,

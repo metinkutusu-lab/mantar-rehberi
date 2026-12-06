@@ -5,7 +5,7 @@
 import { cubukCiz, el, kucukFotograf } from './dom.js';
 import { MEVSIM_NOTU, SICAKLIK_IPUCU, mevsimDurumu } from './mevsim.js';
 import { turleriYukle } from './turler.js';
-import { aranmaSirasinaGore, mevsimdeMi } from './uygunluk.js';
+import { aranmaSirasinaGore, mevsimdeMi, toplananTurler } from './uygunluk.js';
 import { KAYNAK_NOTU, YAGMUR_NOTU } from './yagmur.js';
 import { aramaBolumu, takipBilgisi, takipSatiri } from './yagmurKarti.js';
 import { arananTurIdleri, takipBilgiMetni, takipKutulari, takipSecici } from './takipMantarlari.js';
@@ -41,7 +41,7 @@ async function mevsimFotolariniCiz() {
   const turler = await turleriYukle();
   const aranan = new Set(arananTurIdleri());
   const secilen = aranmaSirasinaGore(turler
-    .filter((t) => t.zehirlilik === 'yenen' && t.aylar?.length && mevsimdeMi(t, ay) && t.fotograf?.dosya && !aranan.has(t.id)))
+    .filter((t) => toplananTurler([t]).length && t.aylar?.length && mevsimdeMi(t, ay) && t.fotograf?.dosya && !aranan.has(t.id)))
     .sort((x, y) => YUMRULAR.has(x.id) - YUMRULAR.has(y.id));
   const notMetni = await takipBilgiMetni();
   if (bu !== cizimSirasi) return; // Arada yeni bir çizim başladıysa eskisi yazılmasın.

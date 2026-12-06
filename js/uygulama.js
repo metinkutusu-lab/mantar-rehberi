@@ -13,6 +13,7 @@ import { CIG_UYARISI, FOTOGRAF_UYARISI, ZEHIRLILIK_ADLARI, fotografAtfi, ozellik
 import { takibiYenile } from './yagmurKarti.js';
 import { anaKart, mevsimiYenile } from './anaKart.js';
 import { mantarAraAc, mantarAraKapat } from './mantarAra.js';
+import { listedeGorunurMu } from './uygunluk.js';
 
 const EKRANLAR = ['tanimla', 'mantar-ara', 'ansiklopedi', 'tarifler', 'acil'];
 const EGITIM_ADIM_SAYISI = DERSLER.length + SORULAR.length + 1;
@@ -263,8 +264,9 @@ function turKartiCiz(tur, adlaTur) {
 }
 
 async function turleriCiz() {
-  const turler = tehlikeyeGoreSirala(await turleriYukle());
-  const adlaTur = new Map(turler.map((t) => [t.ad, t]));
+  const hepsi = await turleriYukle();
+  const turler = tehlikeyeGoreSirala(hepsi.filter(listedeGorunurMu));
+  const adlaTur = new Map(hepsi.map((t) => [t.ad, t]));
   const kartCiz = (tur) => turKartiCiz(tur, adlaTur);
   const tehlikeli = turler.filter((t) => t.zehirlilik !== 'yenen');
   const yenen = turler.filter((t) => t.zehirlilik === 'yenen');
